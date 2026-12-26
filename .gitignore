@@ -1,0 +1,41 @@
+**/bin/
+**/obj/
+**/node_modules/
+frontend/dist/
+**/__pycache__/
+*.pyc
+.vs/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+*.user
+.env
+.venv/
+venv/
+*.key
+*.pem
+*.pfx
+*.dump
+_yedek/
+samples/repos/
+.repos/
+logs/
+.artifacts/
+appsettings.Local.json
+
+# Data Protection keys (encrypt repository tokens)
+backend/src/Dip.Api/keys/
+.sync/
+.secrets/
+
+# TypeScript incremental build output
+*.tsbuildinfo
+backups/
+mail-outbox/
+
+# presentation screenshots + their tool
+.tools/
+docs/screenshots/

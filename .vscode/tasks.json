@@ -1,0 +1,16 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "DIP: Sistemi başlat (START)", "type": "shell", "command": "${workspaceFolder}\\START.cmd", "problemMatcher": [] },
+    { "label": "DIP: Tam test turu (CYCLE)", "type": "shell", "command": "${workspaceFolder}\\scripts\\CYCLE.cmd", "problemMatcher": [], "group": "test" },
+    { "label": "DIP: Derle ve test et (VERIFY)", "type": "shell", "command": "${workspaceFolder}\\scripts\\VERIFY.cmd", "problemMatcher": [], "group": { "kind": "test", "isDefault": true } },
+    { "label": "DIP: Sağlık kontrolü (CHECK)", "type": "shell", "command": "${workspaceFolder}\\scripts\\CHECK.cmd", "problemMatcher": [] },
+    { "label": "DIP: Veritabanı migration (MIGRATE)", "type": "shell", "command": "${workspaceFolder}\\scripts\\MIGRATE.cmd", "problemMatcher": [] },
+    { "label": "DIP: Veritabanı yedeği (BACKUP)", "type": "shell", "command": "${workspaceFolder}\\scripts\\BACKUP.cmd", "problemMatcher": [] },
+    { "label": "backend: build", "type": "process", "command": "dotnet", "args": ["build", "${workspaceFolder}/backend/DeveloperIntelligencePlatform.sln"], "problemMatcher": "$msCompile", "group": { "kind": "build", "isDefault": true } },
+    { "label": "backend: test", "type": "process", "command": "dotnet", "args": ["test", "${workspaceFolder}/backend/DeveloperIntelligencePlatform.sln"], "problemMatcher": "$msCompile", "group": "test" },
+    { "label": "analysis: test", "type": "process", "command": "${workspaceFolder}/analysis-service/.venv/Scripts/python.exe", "args": ["-m", "unittest", "discover", "-s", "tests", "-t", "."], "options": { "cwd": "${workspaceFolder}/analysis-service" }, "problemMatcher": [], "group": "test" },
+    { "label": "frontend: dev", "type": "shell", "command": "npm run dev", "options": { "cwd": "${workspaceFolder}/frontend" }, "isBackground": true, "problemMatcher": [] },
+    { "label": "frontend: typecheck", "type": "shell", "command": "npx tsc -p tsconfig.json --noEmit", "options": { "cwd": "${workspaceFolder}/frontend" }, "problemMatcher": "$tsc" }
+  ]
+}

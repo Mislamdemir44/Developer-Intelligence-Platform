@@ -1,0 +1,80 @@
+# Production-like stack. Required secrets come from the environment or a .env file (see .env.example):
+#   DIP_DB_PASSWORD, DIP_JWT_KEY (>= 32 chars), DIP_SERVICE_KEY (>= 24 chars), DIP_ADMIN_PASSWORD (strong)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: dip
+      POSTGRES_USER: dip
+      POSTGRES_PASSWORD: ${DIP_DB_PASSWORD:-dip_dev_password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # only reachable from this machine (local development tools); containers use the internal network
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dip -d dip"]
+      interval: 5s
+      retries: 10
+    networks: [backend]
+
+  analysis:
+    build: ./analysis-service
+    environment:
+      DIP_REPO_DIR: /data/repos
+      DIP_LOCAL_ROOTS: /repos
+      DIP_SERVICE_KEY: ${DIP_SERVICE_KEY:?set DIP_SERVICE_KEY (at least 24 random characters)}
+    volumes:
+      - repos:/data/repos
+      - ./samples/repos:/repos:ro
+    # no published port: only the API can reach the analysis service
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    networks: [backend]
+
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+      analysis:
+        condition: service_started
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: Host=db;Port=5432;Database=dip;Username=dip;Password=${DIP_DB_PASSWORD:-dip_dev_password}
+      Jwt__Key: ${DIP_JWT_KEY:?set DIP_JWT_KEY (at least 32 random characters)}
+      AnalysisService__BaseUrl: http://analysis:8000
+      AnalysisService__ServiceKey: ${DIP_SERVICE_KEY:?set DIP_SERVICE_KEY}
+      Seed__AdminEmail: ${DIP_ADMIN_EMAIL:-admin@dip.local}
+      Seed__AdminPassword: ${DIP_ADMIN_PASSWORD:?set a strong DIP_ADMIN_PASSWORD}
+      DataProtection__KeysPath: /keys
+      Repositories__LocalRoots__0: /repos
+      ReverseProxy__KnownNetworks__0: 172.16.0.0/12
+      Cors__Origins__0: ${DIP_PUBLIC_URL:-http://localhost:3000}
+    volumes:
+      - dpkeys:/keys
+    security_opt:
+      - no-new-privileges:true
+    networks: [backend, frontend]
+
+  web:
+    build: ./frontend
+    depends_on:
+      - api
+    ports:
+      - "3000:8080"
+    security_opt:
+      - no-new-privileges:true
+    networks: [frontend]
+
+networks:
+  backend:
+  frontend:
+
+volumes:
+  pgdata:
+  repos:
+  dpkeys:

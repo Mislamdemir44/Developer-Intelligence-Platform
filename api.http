@@ -1,0 +1,46 @@
+### DIP API — REST Client örnekleri (VS Code: "Send Request" bağlantısına tıklayın)
+### Ortam: sağ alttaki "No Environment" → "local". API: START.cmd ile çalışıyor olmalı.
+
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@dip.local", "password": "Admin123!" }
+
+###
+@token = {{login.response.body.token}}
+
+### Oturumdaki kullanıcı
+GET {{api}}/auth/me
+Authorization: Bearer {{token}}
+
+### Genel bakış (yönetici)
+GET {{api}}/dashboard
+Authorization: Bearer {{token}}
+
+### Çalışanlar
+GET {{api}}/employees
+Authorization: Bearer {{token}}
+
+### Bir çalışanın değerlendirme geçmişi
+GET {{api}}/assessments/employee/1
+Authorization: Bearer {{token}}
+
+### Repolar
+GET {{api}}/repositories
+Authorization: Bearer {{token}}
+
+### Kural kataloğu
+GET {{api}}/rules
+Authorization: Bearer {{token}}
+
+### Haftalık özet alıcıları
+GET {{api}}/settings/digest/recipients
+Authorization: Bearer {{token}}
+
+### Güvenlik örneği: tehlikeli repo adresi reddedilir (400 beklenir)
+POST {{api}}/repositories
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "kotu", "url": "file:///etc/passwd" }

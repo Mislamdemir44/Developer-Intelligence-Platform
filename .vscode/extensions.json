@@ -1,0 +1,16 @@
+{
+  // VS Code bu projeyi açınca bu eklentileri önerir (scripts\SETUP-VSCODE.cmd hepsini kurar).
+  "recommendations": [
+    "anthropic.claude-code",
+    "ms-dotnettools.csdevkit",
+    "ms-dotnettools.csharp",
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "ms-azuretools.vscode-docker",
+    "ms-ossdata.vscode-pgsql",
+    "dbaeumer.vscode-eslint",
+    "EditorConfig.EditorConfig",
+    "eamodio.gitlens",
+    "humao.rest-client"
+  ]
+}

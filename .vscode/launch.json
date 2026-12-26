@@ -1,0 +1,39 @@
+{
+  // Hata ayıklama: önce START.cmd ile çalışan API / analiz servisi pencerelerini kapatın (aynı portları kullanırlar).
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "API (Dip.Api) — hata ayıklama",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "backend: build",
+      "program": "${workspaceFolder}/backend/src/Dip.Api/bin/Debug/net10.0/Dip.Api.dll",
+      "cwd": "${workspaceFolder}/backend/src/Dip.Api",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5080",
+        "AnalysisService__BaseUrl": "http://127.0.0.1:8001",
+        "AnalysisService__ServiceKeyFile": "${workspaceFolder}/.secrets/service.key"
+      },
+      "serverReadyAction": { "action": "openExternally", "pattern": "Now listening on: (https?://\\S+)", "uriFormat": "%s/swagger" }
+    },
+    {
+      "name": "Analiz servisi (FastAPI) — hata ayıklama",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["app.main:app", "--host", "127.0.0.1", "--port", "8001"],
+      "cwd": "${workspaceFolder}/analysis-service",
+      "python": "${workspaceFolder}/analysis-service/.venv/Scripts/python.exe",
+      "env": {
+        "DIP_SERVICE_KEY_FILE": "${workspaceFolder}/.secrets/service.key",
+        "DIP_REPO_DIR": "${workspaceFolder}/.repos",
+        "DIP_LOCAL_ROOTS": "${workspaceFolder}/samples/repos;${workspaceFolder}/.repos"
+      },
+      "justMyCode": true
+    }
+  ],
+  "compounds": [
+    { "name": "API + Analiz servisi", "configurations": ["API (Dip.Api) — hata ayıklama", "Analiz servisi (FastAPI) — hata ayıklama"] }
+  ]
+}
